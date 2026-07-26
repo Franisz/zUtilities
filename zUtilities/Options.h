@@ -3,10 +3,11 @@
 
 namespace GOTHIC_ENGINE {
   namespace Options {
-    bool TrampleMeatbugs, CenterInvItems, RememberLockCombination, ActivateUsedMunition, AlternativeDialogueBoxes;
+    bool TrampleMeatbugs, TrampleRats, CenterInvItems, RememberLockCombination, ActivateUsedMunition, AlternativeDialogueBoxes;
     zCOLOR* SelectedDialogueColor;
     void Misc() {
       TrampleMeatbugs = zoptions->ReadBool( PLUGIN_NAME, "TrampleMeatbugs", true );
+      TrampleRats = zoptions->ReadBool( PLUGIN_NAME, "TrampleRats", true );
       CenterInvItems = zoptions->ReadBool( PLUGIN_NAME, "CenterInvItems", true );
       RememberLockCombination = zoptions->ReadBool( PLUGIN_NAME, "RememberLockCombination", false );
       ActivateUsedMunition = zoptions->ReadBool( PLUGIN_NAME, "ActivateUsedMunition", true );
@@ -96,6 +97,7 @@ namespace GOTHIC_ENGINE {
       zoptions->AddTrivia( PLUGIN_NAME, "DamagePopupColorOnlyIcon", "... enables (1) or disables (0) coloring only the popup icon" );
 
       zoptions->AddTrivia( PLUGIN_NAME, "TrampleMeatbugs", "... enables (1) or disables (0) a way of killing meatbugs by stepping on them" );
+      zoptions->AddTrivia( PLUGIN_NAME, "TrampleRats", "... enables (1) or disables (0) a way of killing small ambient rats by stepping on them" );
       zoptions->AddTrivia( PLUGIN_NAME, "CenterInvItems", "... enables (1) or disables (0) inventory item rendering in the center of the screen instead of the item description box" );
       zoptions->AddTrivia( PLUGIN_NAME, "RememberLockCombination", "... enables (1) or disables (0) alternative way of opening locks, where discovered combination doesn't reset after fail" );
       zoptions->AddTrivia( PLUGIN_NAME, "ActivateUsedMunition", "... enables (1) or disables (0) highlighting currently used ranged weapon munition in the inventory" );

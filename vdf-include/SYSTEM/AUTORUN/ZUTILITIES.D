@@ -316,7 +316,7 @@ instance MenuItem_Opt_Page1_TrampleMeatbugs(C_MENU_ITEM)
   CurrentMenuItem_PY = 1;
   C_MENU_ITEM_TEXT_BASE();
   fontname = FontSmall;
-  posy += Menu_DY * CurrentMenuItem_PY + Text_DY;
+  posy += Menu_DY11 * CurrentMenuItem_PY + Text_DY;
   
   text[0] = "TrampleMeatbugs";
   text[1] = "kill meatbugs by stepping on them";
@@ -325,20 +325,41 @@ instance MenuItem_Opt_Page1_TrampleMeatbugs(C_MENU_ITEM)
 instance MenuItem_Opt_Page1_TrampleMeatbugs_Choice(C_MENU_ITEM_DEF)
 {
   C_MENUITEM_CHOICE_BASE();
-  posy += Menu_DY * CurrentMenuItem_PY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY;
+
   onchgsetoption        = "TrampleMeatbugs";
+  onchgsetoptionsection = "zUtilities";
+  text[0]               = "Off|On";
+};
+
+instance MenuItem_Opt_Page1_TrampleRats(C_MENU_ITEM)
+{
+  CurrentMenuItem_PY = 2;
+  C_MENU_ITEM_TEXT_BASE();
+  fontname = FontSmall;
+  posy += Menu_DY11 * CurrentMenuItem_PY + Text_DY;
+
+  text[0] = "TrampleRats";
+  text[1] = "kill small ambient rats by stepping on them";
+};
+
+instance MenuItem_Opt_Page1_TrampleRats_Choice(C_MENU_ITEM_DEF)
+{
+  C_MENUITEM_CHOICE_BASE();
+  posy += Menu_DY11 * CurrentMenuItem_PY;
+
+  onchgsetoption        = "TrampleRats";
   onchgsetoptionsection = "zUtilities";
   text[0]               = "Off|On";
 };
 
 instance MenuItem_Opt_Page1_LogBookColoring(C_MENU_ITEM)
 {
-  CurrentMenuItem_PY = 2;
+  CurrentMenuItem_PY = 3;
   C_MENU_ITEM_TEXT_BASE();
   fontname = FontSmall;
-  posy += Menu_DY * CurrentMenuItem_PY + Text_DY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY + Text_DY;
+
   text[0] = "LogBookColoring";
   text[1] = "color log book entries";
 };
@@ -346,8 +367,8 @@ instance MenuItem_Opt_Page1_LogBookColoring(C_MENU_ITEM)
 instance MenuItem_Opt_Page1_LogBookColoring_Choice(C_MENU_ITEM_DEF)
 {
   C_MENUITEM_CHOICE_BASE();
-  posy += Menu_DY * CurrentMenuItem_PY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY;
+
   onchgsetoption        = "LogBookColoring";
   onchgsetoptionsection = "zUtilities";
   text[0]               = "Off|On";
@@ -355,11 +376,11 @@ instance MenuItem_Opt_Page1_LogBookColoring_Choice(C_MENU_ITEM_DEF)
 
 instance MenuItem_Opt_Page1_UseTimeMultiplier(C_MENU_ITEM)
 {
-  CurrentMenuItem_PY = 3;
+  CurrentMenuItem_PY = 4;
   C_MENU_ITEM_TEXT_BASE();
   fontname = FontSmall;
-  posy += Menu_DY * CurrentMenuItem_PY + Text_DY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY + Text_DY;
+
   text[0] = "UseTimeMultiplier";
   text[1] = "time speed multiplier feature";
 };
@@ -367,8 +388,8 @@ instance MenuItem_Opt_Page1_UseTimeMultiplier(C_MENU_ITEM)
 instance MenuItem_Opt_Page1_UseTimeMultiplier_Choice(C_MENU_ITEM_DEF)
 {
   C_MENUITEM_CHOICE_BASE();
-  posy += Menu_DY * CurrentMenuItem_PY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY;
+
   onchgsetoption        = "UseTimeMultiplier";
   onchgsetoptionsection = "zUtilities";
   text[0]               = "Off|On";
@@ -376,11 +397,11 @@ instance MenuItem_Opt_Page1_UseTimeMultiplier_Choice(C_MENU_ITEM_DEF)
 
 instance MenuItem_Opt_Page1_QuickSaveMode(C_MENU_ITEM)
 {
-  CurrentMenuItem_PY = 4;
+  CurrentMenuItem_PY = 5;
   C_MENU_ITEM_TEXT_BASE();
   fontname = FontSmall;
-  posy += Menu_DY * CurrentMenuItem_PY + Text_DY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY + Text_DY;
+
   text[0] = "QuickSaveMode";
   text[1] = "quick save / load";
 };
@@ -388,8 +409,8 @@ instance MenuItem_Opt_Page1_QuickSaveMode(C_MENU_ITEM)
 instance MenuItem_Opt_Page1_QuickSaveMode_Choice(C_MENU_ITEM_DEF)
 {
   C_MENUITEM_CHOICE_BASE();
-  posy += Menu_DY * CurrentMenuItem_PY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY;
+
   onchgsetoption        = "QuickSaveMode";
   onchgsetoptionsection = "zUtilities";
   text[0]               = "Off|Standard|Alternative";
@@ -397,11 +418,11 @@ instance MenuItem_Opt_Page1_QuickSaveMode_Choice(C_MENU_ITEM_DEF)
 
 instance MenuItem_Opt_Page1_PrintQuickSaveLoadInfo(C_MENU_ITEM)
 {
-  CurrentMenuItem_PY = 5;
+  CurrentMenuItem_PY = 6;
   C_MENU_ITEM_TEXT_BASE();
   fontname = FontSmall;
-  posy += Menu_DY * CurrentMenuItem_PY + Text_DY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY + Text_DY;
+
   text[0] = "PrintQuickSaveLoadInfo";
   text[1] = "info which save was quick saved/loaded";
 };
@@ -409,8 +430,8 @@ instance MenuItem_Opt_Page1_PrintQuickSaveLoadInfo(C_MENU_ITEM)
 instance MenuItem_Opt_Page1_PrintQuickSaveLoadInfo_Choice(C_MENU_ITEM_DEF)
 {
   C_MENUITEM_CHOICE_BASE();
-  posy += Menu_DY * CurrentMenuItem_PY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY;
+
   onchgsetoption        = "PrintQuickSaveLoadInfo";
   onchgsetoptionsection = "zUtilities";
   text[0]               = "Off|On";
@@ -418,11 +439,11 @@ instance MenuItem_Opt_Page1_PrintQuickSaveLoadInfo_Choice(C_MENU_ITEM_DEF)
 
 instance MenuItem_Opt_Page1_ShowSystemTime(C_MENU_ITEM)
 {
-  CurrentMenuItem_PY = 6;
+  CurrentMenuItem_PY = 7;
   C_MENU_ITEM_TEXT_BASE();
   fontname = FontSmall;
-  posy += Menu_DY * CurrentMenuItem_PY + Text_DY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY + Text_DY;
+
   text[0] = "ShowSystemTime";
   text[1] = "display system time on the screen";
 };
@@ -430,8 +451,8 @@ instance MenuItem_Opt_Page1_ShowSystemTime(C_MENU_ITEM)
 instance MenuItem_Opt_Page1_ShowSystemTime_Choice(C_MENU_ITEM_DEF)
 {
   C_MENUITEM_CHOICE_BASE();
-  posy += Menu_DY * CurrentMenuItem_PY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY;
+
   onchgsetoption        = "ShowSystemTime";
   onchgsetoptionsection = "zUtilities";
   text[0]               = "Off|HH:MM|HH:MM:SS";
@@ -439,11 +460,11 @@ instance MenuItem_Opt_Page1_ShowSystemTime_Choice(C_MENU_ITEM_DEF)
 
 instance MenuItem_Opt_Page1_ShowGameTime(C_MENU_ITEM)
 {
-  CurrentMenuItem_PY = 7;
+  CurrentMenuItem_PY = 8;
   C_MENU_ITEM_TEXT_BASE();
   fontname = FontSmall;
-  posy += Menu_DY * CurrentMenuItem_PY + Text_DY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY + Text_DY;
+
   text[0] = "ShowGameTime";
   text[1] = "display game time on the screen";
 };
@@ -451,8 +472,8 @@ instance MenuItem_Opt_Page1_ShowGameTime(C_MENU_ITEM)
 instance MenuItem_Opt_Page1_ShowGameTime_Choice(C_MENU_ITEM_DEF)
 {
   C_MENUITEM_CHOICE_BASE();
-  posy += Menu_DY * CurrentMenuItem_PY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY;
+
   onchgsetoption        = "ShowGameTime";
   onchgsetoptionsection = "zUtilities";
   text[0]               = "Off|On";
@@ -460,11 +481,11 @@ instance MenuItem_Opt_Page1_ShowGameTime_Choice(C_MENU_ITEM_DEF)
 
 instance MenuItem_Opt_Page1_ShowMunitionAmount(C_MENU_ITEM)
 {
-  CurrentMenuItem_PY = 8;
+  CurrentMenuItem_PY = 9;
   C_MENU_ITEM_TEXT_BASE();
   fontname = FontSmall;
-  posy += Menu_DY * CurrentMenuItem_PY + Text_DY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY + Text_DY;
+
   text[0] = "ShowMunitionAmount";
   text[1] = "display used munition amount on the screen";
 };
@@ -472,8 +493,8 @@ instance MenuItem_Opt_Page1_ShowMunitionAmount(C_MENU_ITEM)
 instance MenuItem_Opt_Page1_ShowMunitionAmount_Choice(C_MENU_ITEM_DEF)
 {
   C_MENUITEM_CHOICE_BASE();
-  posy += Menu_DY * CurrentMenuItem_PY;
-  
+  posy += Menu_DY11 * CurrentMenuItem_PY;
+
   onchgsetoption        = "ShowMunitionAmount";
   onchgsetoptionsection = "zUtilities";
   text[0]               = "Off|On";
