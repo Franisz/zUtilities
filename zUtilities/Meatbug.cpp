@@ -18,17 +18,22 @@ namespace GOTHIC_ENGINE {
     oCNpc* npc = vob->CastTo<oCNpc>();
     zCVisual* visual = vob->GetVisual();
 
-    if ( !npc || !visual || !this->IsSelfPlayer() || !this->IsHuman() || vob == playerTrfCopy || npc->guild != NPC_GIL_MEATBUG || npc->HasFlag( NPC_FLAG_IMMORTAL ) || !Options::TrampleMeatbugs ) {
-      THISCALL( Hook_oCNpc_OnTouch )(vob);
-      return;
+    bool isMeatbug = ( npc != nullptr && visual != nullptr && npc->guild == NPC_GIL_MEATBUG && visual->GetVisualName() == "MEATBUG.MDS" );
+
+    bool isScaledDownRat = false;
+    if ( npc != nullptr && visual != nullptr && ( npc->guild == NPC_GIL_GIANT_RAT || npc->guild == NPC_GIL_SHEEP ) ) {
+      zSTRING vName = visual->GetVisualName();
+      if ( vName == "GIANT_RAT.MDS" || vName == "BLACK_RAT.MDS" || vName == "GIANT_RAT_LITTLE.MDS" ) {
+        for ( auto i = 0; i < npc->model_scale.Length(); i++ ) {
+          if ( npc->model_scale[i] < 1.0f ) {
+            isScaledDownRat = true;
+            break;
+          }
+        }
+      }
     }
 
-    bool largeMdlScale = false;
-    for ( auto i = 0; i < npc->model_scale.Length(); i++ )
-      if ( npc->model_scale[i] > 1.0 )
-        largeMdlScale = true;
-
-    if ( visual->GetVisualName() != "MEATBUG.MDS" || largeMdlScale ) {
+    if ( !npc || !visual || !this->IsSelfPlayer() || !this->IsHuman() || vob == playerTrfCopy || ( !isMeatbug && !isScaledDownRat ) || npc->HasFlag( NPC_FLAG_IMMORTAL ) || !Options::TrampleMeatbugs ) {
       THISCALL( Hook_oCNpc_OnTouch )(vob);
       return;
     }
