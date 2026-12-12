@@ -13,9 +13,9 @@ namespace GOTHIC_ENGINE {
       return;
     }
 
-    vfxs.push_back( this );
-    if ( Options::UseTimeMultiplier )
+    if ( vfxs.empty() )
       playerStatus.ResetTimeMultiplier();
+    vfxs.push_back( this );
 
     THISCALL( Ivk_InitEffect_Union )( );
   }
@@ -46,6 +46,22 @@ namespace GOTHIC_ENGINE {
     return true;
   }
 
+  HOOK Hook_zCCSCamera_EV_Play PATCH( &zCCSCamera::EV_Play, &zCCSCamera::EV_Play_Union );
+  int zCCSCamera::EV_Play_Union( zCCSCamera_EventMsg* msg ) {
+    playerStatus.SuspendTimeMultiplier();
+    return THISCALL( Hook_zCCSCamera_EV_Play )( msg );
+  }
+
+  HOOK Hook_zCAICamera_ReleaseLastDialogCam PATCH( &zCAICamera::ReleaseLastDialogCam, &zCAICamera::ReleaseLastDialogCam_Union );
+  void zCAICamera::ReleaseLastDialogCam_Union() {
+    // The engine removes the camera without EV_Stop, so its cached timer value would leak into the next camera.
+    if ( zCAICamera::GetCurrent() == this && dialogCam && dialogCam->started ) {
+      const float motionFactorOld = ztimer->factorMotion;
+      dialogCam->EV_Stop( nullptr );
+      ztimer->factorMotion = motionFactorOld;
+    }
+    THISCALL( Hook_zCAICamera_ReleaseLastDialogCam )( );
+  }
 
   HOOK Ivk_CallOnStateFunc_Union PATCH( &oCMobInter::CallOnStateFunc, &oCMobInter::CallOnStateFunc_Union );
   void oCMobInter::CallOnStateFunc_Union( oCNpc* npc, int a1 ) {
@@ -255,15 +271,17 @@ namespace GOTHIC_ENGINE {
   };
 #endif
 
-  void PlayerStatus::ResetTimeMultiplier() {
-    if ( ztimer ) {
-      // Restore only a multiplier owned by the plugin. Console commands and
-      // spell effects can change the same engine field independently.
-      if ( speedSuppressed && ztimer->factorMotion == 1.0f )
-        ztimer->factorMotion = ownsTimeMultiplier ? 1.0f : lastAppliedMotion;
-      else if ( ownsTimeMultiplier && ztimer->factorMotion == lastAppliedMotion )
-        ztimer->factorMotion = 1.0f;
+  void PlayerStatus::SuspendTimeMultiplier() {
+    if ( ownsTimeMultiplier && !speedSuppressed && CanChangeZtimer() && ztimer->factorMotion == lastAppliedMotion ) {
+      ztimer->factorMotion = 1.0f;
+      speedSuppressed = true;
     }
+  }
+
+  void PlayerStatus::ResetTimeMultiplier() {
+    if ( ztimer && ownsTimeMultiplier && !speedSuppressed && CanChangeZtimer()
+      && ztimer->factorMotion == lastAppliedMotion )
+      ztimer->factorMotion = 1.0f;
     lastAppliedMotion = 1.0f;
     multiplierIndex = 0;
     speedSuppressed = false;
@@ -291,31 +309,18 @@ namespace GOTHIC_ENGINE {
     if ( !CanChangeZtimer() )
       return;
 
-    if ( playerHelper.IsDead() || playerHelper.IsInInfo()  || playerHelper.IsInCutscene() || ogame->IsOnPause() ) {
-      if ( !speedSuppressed ) {
-        if ( ztimer->factorMotion != 1.0f ) {
-          if ( ztimer->factorMotion != lastAppliedMotion )
-            ownsTimeMultiplier = false;
-          lastAppliedMotion = ztimer->factorMotion;
-          ztimer->factorMotion = 1.0f;
-          speedSuppressed = true;
-        }
-      }
-      else if ( ztimer->factorMotion != 1.0f ) {
-        lastAppliedMotion = ztimer->factorMotion;
-        ownsTimeMultiplier = false;
-        ztimer->factorMotion = 1.0f;
-      }
+    if ( ownsTimeMultiplier && ztimer->factorMotion != ( speedSuppressed ? 1.0f : lastAppliedMotion ) ) {
+      ownsTimeMultiplier = false;
+      speedSuppressed = false;
+    }
+
+    if ( playerHelper.IsDead() || playerHelper.IsInInfo() || playerHelper.IsInCutscene() || ogame->IsOnPause() ) {
+      SuspendTimeMultiplier();
       return;
     }
 
     if ( speedSuppressed ) {
-      if ( ztimer->factorMotion == 1.0f )
-        ztimer->factorMotion = lastAppliedMotion;
-      else {
-        lastAppliedMotion = ztimer->factorMotion;
-        ownsTimeMultiplier = false;
-      }
+      ztimer->factorMotion = lastAppliedMotion;
       speedSuppressed = false;
     }
 
@@ -326,7 +331,8 @@ namespace GOTHIC_ENGINE {
 
       ztimer->factorMotion = Options::TimeMultipliers[multiplierIndex];
       lastAppliedMotion = ztimer->factorMotion;
-      ownsTimeMultiplier = true;
+      // Only the hotkey acquires ownership; matching external values stay external.
+      ownsTimeMultiplier = lastAppliedMotion != 1.0f;
       return;
     }
 

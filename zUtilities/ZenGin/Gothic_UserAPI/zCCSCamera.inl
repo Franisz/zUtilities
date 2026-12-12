@@ -3,3 +3,5 @@
 // User API for zCCSCamera
 // Add your methods here
 
+int EV_Play_Union( zCCSCamera_EventMsg* msg );
+

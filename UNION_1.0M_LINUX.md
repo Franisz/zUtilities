@@ -102,11 +102,3 @@ the case/separator corrections in the
 project-local UnionAfx/ZenGin template are intentional repository changes. The
 installed Union headers below `~/my_msvc/opt/Union/1.0m` are referenced
 directly and are neither copied nor modified.
-
-Run the native editor configuration checks without Wine or an installed SDK
-(requires CMake):
-
-```sh
-cmake -P cmake/tests/IntelliSensePropertiesTest.cmake
-cmake -P cmake/tests/VisualStudioConfigurationTest.cmake
-```

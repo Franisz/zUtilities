@@ -2,6 +2,8 @@
 // Union SOURCE file
 
 namespace GOTHIC_ENGINE {
+  static bool* critResult = nullptr;
+
 #if ENGINE >= Engine_G2
   typedef struct _tiddata {
     static constexpr size_t _tiddata_size = 0x74; // 116
@@ -39,10 +41,10 @@ namespace GOTHIC_ENGINE {
 #endif
   }
 
-  HOOK Ivk_OnDamage_Union PATCH( &oCNpc::OnDamage, &oCNpc::OnDamage_Union );
-  void oCNpc::OnDamage_Union( oSDamageDescriptor& desc ) {
-    if ( !Options::DamagePopupMode ) {
-      THISCALL( Ivk_OnDamage_Union )( desc );
+  HOOK Ivk_OnDamage_Hit_DamagePopup PATCH( &oCNpc::OnDamage_Hit, &oCNpc::OnDamage_Hit_DamagePopup );
+  void oCNpc::OnDamage_Hit_DamagePopup( oSDamageDescriptor& desc ) {
+    if ( !critResult ) {
+      THISCALL( Ivk_OnDamage_Hit_DamagePopup )( desc );
       return;
     }
 
@@ -51,24 +53,36 @@ namespace GOTHIC_ENGINE {
     unsigned long seed = ptd->_holdrand;
 #endif
 
-    bool isCrit = false;
-    int initialHp = this->attribute[NPC_ATR_HITPOINTS];
-
-    oCNpc::oSDamageDescriptor descOld = desc;
-    THISCALL( Ivk_OnDamage_Union )( desc );
-
-    int hpDiff = initialHp - this->attribute[NPC_ATR_HITPOINTS];
+    THISCALL( Ivk_OnDamage_Hit_DamagePopup )( desc );
 
 #if ENGINE >= Engine_G2
     if ( ptd->_holdrand != seed ) {
       int nextRand = ( ( ( seed * 214013L + 2531011L ) >> 16 ) & 0x7fff );
-      isCrit = IsCrit( desc, nextRand % 100 );
+      *critResult = IsCrit( desc, nextRand % 100 );
     }
 #else
-    isCrit = IsCrit( desc );
+    *critResult = IsCrit( desc );
 #endif
+  }
 
-    new DamagePopup( this, descOld, hpDiff, isCrit );
+  HOOK Ivk_OnDamage_Union PATCH( &oCNpc::OnDamage, &oCNpc::OnDamage_Union );
+  void oCNpc::OnDamage_Union( oSDamageDescriptor& desc ) {
+    if ( !Options::DamagePopupMode ) {
+      THISCALL( Ivk_OnDamage_Union )( desc );
+      return;
+    }
+
+    bool isCrit = false;
+    bool* outerCritResult = critResult; // OnDamage can nest via scripts
+    critResult = &isCrit;
+    int initialHp = this->attribute[NPC_ATR_HITPOINTS];
+
+    THISCALL( Ivk_OnDamage_Union )( desc );
+
+    critResult = outerCritResult;
+    int hpDiff = initialHp - this->attribute[NPC_ATR_HITPOINTS];
+
+    new DamagePopup( this, desc, hpDiff, isCrit && hpDiff > 0 );
   }
 
   void DamagePopup::SetMoveMode() {

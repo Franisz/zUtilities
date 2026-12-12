@@ -127,6 +127,7 @@ namespace GOTHIC_ENGINE {
     bool CanChangeZtimer();
     bool KnowStateFunc( zCVob* vob );
     void TryAddStateFunc( zCVob* vob );
+    void SuspendTimeMultiplier();
     void ResetTimeMultiplier();
     void ResetSaveReminder();
     void Clear();

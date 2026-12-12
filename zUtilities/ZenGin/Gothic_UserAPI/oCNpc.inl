@@ -5,6 +5,7 @@
 
 void __thiscall OnChrzonszcz( zCVob* );
 void OnDamage_Union( oSDamageDescriptor& );
+void OnDamage_Hit_DamagePopup( oSDamageDescriptor& );
 void OnDamage_Hit_DistanceWeapon( oSDamageDescriptor& );
 void EquipItem_Union( oCItem* );
 int GetAivar( zSTRING aivar );

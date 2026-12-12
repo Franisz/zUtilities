@@ -21,6 +21,10 @@ set(UNION_EXTRA_LIBRARY_DIRECTORIES "" CACHE STRING
 
 set(_plugin_dir "${CMAKE_CURRENT_SOURCE_DIR}/zUtilities")
 set(_vcxproj "${_plugin_dir}/zUtilities.vcxproj")
+set(_sources_header "${_plugin_dir}/Sources.h")
+# Both files are read at configure time; reconfigure when either changes.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${_vcxproj}" "${_sources_header}")
 set(_union_include_source "${UNION_SDK_ROOT}/Union/v1.0m/Include")
 set(_union_lib "${UNION_SDK_ROOT}/Union/v1.0m/Lib")
 set(_directx_include "${UNION_SDK_ROOT}/DirectX7/include")
@@ -249,7 +253,6 @@ set_target_properties(zUtilities PROPERTIES
 # Source fragments are included through Sources.h and must not be linked as
 # separate translation units. This excluded target only emits compile database
 # entries, giving clangd/cpptools the right forced context when a fragment opens.
-set(_sources_header "${_plugin_dir}/Sources.h")
 set(_intellisense_fragments)
 if(EXISTS "${_sources_header}")
     file(READ "${_sources_header}" _sources_text)
