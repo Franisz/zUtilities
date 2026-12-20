@@ -2,9 +2,24 @@
 // Union SOURCE file
 
 namespace GOTHIC_ENGINE {
+  HOOK Hook_zCVob_Archive PATCH( &zCVob::Archive, &zCVob::Archive_Union );
+  void zCVob::Archive_Union( zCArchiver& ar ) {
+    // Persist the vob's real visibility without showing every hidden vob before a save.
+    const bool hiddenByNoGrass = ar.InSaveGame() && noGrass.IsHidden( this );
+    const bool previousShowVisual = showVisual != 0;
+    if ( hiddenByNoGrass )
+      showVisual = noGrass.GetOriginalVisibility( this );
+
+    THISCALL( Hook_zCVob_Archive )( ar );
+
+    if ( hiddenByNoGrass )
+      showVisual = previousShowVisual;
+  }
+
   void NoGrass::Update() {
     auto prevNoGrass = Options::NoGrass;
     auto prevNoGrassRemoveVobsWithDynamicCollisions = Options::NoGrassRemoveVobsWithDynamicCollisions;
+    auto prevVisualNames = visualsNames;
     Options::NoGrass = zoptions->ReadBool( PLUGIN_NAME, "NoGrass", false );
     Options::NoGrassDebugShowHidden = zoptions->ReadBool( PLUGIN_NAME, "NoGrassDebugShowHidden", true );
     Options::NoGrassRemoveVobsWithDynamicCollisions = zoptions->ReadBool( PLUGIN_NAME, "NoGrassRemoveVobsWithDynamicCollisions", false );
@@ -16,6 +31,7 @@ namespace GOTHIC_ENGINE {
     if ( !zoptions->EntryExists( PLUGIN_NAME, "NoGrassVisualNames2" ) )
       zoptions->WriteString( PLUGIN_NAME, "NoGrassVisualNames2", "*duckweed*, *waterlili*", 0 );
 
+    Options::NoGrassVisualNames.clear();
     int vi = 0;
     while ( true ) {
       zSTRING entryName = zSTRING{ "NoGrassVisualNames" } + zSTRING{ vi++ };
@@ -26,7 +42,9 @@ namespace GOTHIC_ENGINE {
     }
 
     UpdateVisualsList();
-    if ( prevNoGrass != Options::NoGrass || prevNoGrassRemoveVobsWithDynamicCollisions != Options::NoGrassRemoveVobsWithDynamicCollisions )
+    if ( prevNoGrass != Options::NoGrass
+      || prevNoGrassRemoveVobsWithDynamicCollisions != Options::NoGrassRemoveVobsWithDynamicCollisions
+      || prevVisualNames != visualsNames )
       UpdateVisuals();
   }
 
@@ -36,7 +54,8 @@ namespace GOTHIC_ENGINE {
       auto visualsNamesList = visualsNamesLists.Split( "," );
       for ( auto& visualName : visualsNamesList ) {
         visualName.Shrink();
-        visualsNames.push_back( visualName );
+        if ( !visualName.IsEmpty() )
+          visualsNames.push_back( visualName );
       }
     }
   }
@@ -51,34 +70,39 @@ namespace GOTHIC_ENGINE {
     if ( !vob->GetVisual() )
       return false;
 
-    if ( vob->GetVisual()->GetVisualName().IsEmpty() )
-      return false;
-
-    if ( vob->GetVisual()->GetVisualName().HasWordI( ".PFX" ) )
-      return false;
-
     return true;
   }
 
+  bool NoGrass::IsHidden( zCVob* vob ) const {
+    if ( !vob )
+      return false;
+
+    if ( vob->GetVobType() == zVOB_TYPE_ITEM || vob->GetVobType() == zVOB_TYPE_NSC || vob->GetVobType() == zVOB_TYPE_MOB )
+      return false;
+
+    return hiddenVobs.find( vob ) != hiddenVobs.end();
+  }
+
+  bool NoGrass::GetOriginalVisibility( zCVob* vob ) const {
+    auto it = hiddenVobs.find( vob );
+    return it != hiddenVobs.end() ? it->second : vob && vob->showVisual != 0;
+  }
+
+  void NoGrass::ForgetVob( zCVob* vob ) {
+    auto it = hiddenVobs.find( vob );
+    if ( it == hiddenVobs.end() )
+      return;
+
+    const bool originalShowVisual = it->second;
+    // Erase before Release: destruction can reenter the world-removal hook.
+    hiddenVobs.erase( it );
+    vob->showVisual = originalShowVisual;
+    vob->Release();
+  }
+
   void NoGrass::RestoreVisibility() {
-    zCArray<zCVob*> vobList;
-    ogame->GetWorld()->SearchVobListByClass( zCVob::classDef, vobList, nullptr );
-    for ( int i = 0; i < vobList.GetNumInList(); i++ ) {
-      auto vob = vobList[i];
-
-      if ( !IsValidVob( vob ) )
-        continue;
-
-      if ( vob->showVisual )
-        continue;
-
-      auto vobVisualName = string( vob->GetVisual()->GetVisualName() );
-      if ( std::find( visualsHidden.begin(), visualsHidden.end(), vobVisualName ) != visualsHidden.end() ) {
-        vob->showVisual = 1;
-      }
-    }
-
-    visualsHidden.clear();
+    while ( !hiddenVobs.empty() )
+      ForgetVob( hiddenVobs.begin()->first );
   }
 
   void NoGrass::UpdateVisuals() {
@@ -91,7 +115,13 @@ namespace GOTHIC_ENGINE {
       return;
 
     zCArray<zCVob*> vobList;
+    vobList.AllocAbs( 16384 );
     ogame->GetWorld()->SearchVobListByClass( zCVob::classDef, vobList, nullptr );
+
+    hiddenVobs.reserve( 4096 );
+    std::unordered_map<zCVisual*, bool> visualMatchCache;
+    visualMatchCache.reserve( 512 );
+
     for ( int i = 0; i < vobList.GetNumInList(); i++ ) {
       auto vob = vobList[i];
 
@@ -104,17 +134,31 @@ namespace GOTHIC_ENGINE {
       if ( !vob->showVisual )
         continue;
 
-      auto vobVisualName = string( vob->GetVisual()->GetVisualName() );
+      zCVisual* visual = vob->GetVisual();
+      auto it = visualMatchCache.find( visual );
+      bool isMatch = false;
 
-      /*if (std::find(visualsNames.begin(), visualsNames.end(), vobVisualName) == visualsNames.end())
-        continue;*/
-
-      for ( auto& visualName : visualsNames ) {
-        // if (vobVisualName.HasWordI(visualName)) {
-        if ( vobVisualName.CompareMaskedI( visualName ) ) {
-          vob->showVisual = 0;
-          visualsHidden.push_back( vobVisualName );
+      if ( it != visualMatchCache.end() ) {
+        isMatch = it->second;
+      }
+      else {
+        const zSTRING& vobVisualName = visual->GetVisualName();
+        if ( !vobVisualName.IsEmpty() && !vobVisualName.HasWordI( ".PFX" ) ) {
+          for ( auto& visualName : visualsNames ) {
+            if ( vobVisualName.CompareMaskedI( visualName ) ) {
+              isMatch = true;
+              break;
+            }
+          }
         }
+        visualMatchCache.insert( { visual, isMatch } );
+      }
+
+      if ( isMatch ) {
+        auto inserted = hiddenVobs.insert( { vob, vob->showVisual != 0 } );
+        if ( inserted.second )
+          vob->AddRef();
+        vob->showVisual = 0;
       }
     }
   }
@@ -132,6 +176,10 @@ namespace GOTHIC_ENGINE {
       if ( !IsValidVob( vob ) )
         continue;
 
+      auto vobVisualName = vob->GetVisual()->GetVisualName();
+      if ( vobVisualName.IsEmpty() || vobVisualName.HasWordI( ".PFX" ) )
+        continue;
+
       // if (!Options::NoGrassRemoveVobsWithDynamicCollisions && vob->collDetectionDynamic)
       //   continue;
 
@@ -143,7 +191,6 @@ namespace GOTHIC_ENGINE {
       else
         textColor = GFX_WHITE;
 
-      auto vobVisualName = vob->GetVisual()->GetVisualName();
       if ( vob->collDetectionDynamic )
         vobVisualName += zSTRING{ " (dynamic)" };
 
@@ -152,7 +199,7 @@ namespace GOTHIC_ENGINE {
         continue;
 
       screen->SetFontColor( textColor );
-      screen->Print( viewPos[VX], viewPos[VY], vobVisualName );
+      screen->Print( static_cast<int>( viewPos[VX] ), static_cast<int>( viewPos[VY] ), vobVisualName );
     }
 
     screen->SetFontColor( screenColor );

@@ -297,24 +297,24 @@ namespace GOTHIC_ENGINE {
   }
 
   void DebugHelper::ShowTriggerBoxes() {
-    if (!Options::ShowTriggers) {
+    if ( !Options::ShowTriggers ) {
       return;
     }
 
     zCArray<zCVob*> listVobs;
-    player->CreateVobList(listVobs, 5000.0f);
-    for (int i = 0; i < listVobs.GetNumInList(); i++)
+    player->CreateVobList( listVobs, 5000.0f );
+    for ( int i = 0; i < listVobs.GetNumInList(); i++ )
     {
       auto vob = listVobs[i];
 
-      if (!vob)
+      if ( !vob )
         continue;
 
       auto trigger = vob->CastTo<zCTrigger>();
-      if (!trigger)
+      if ( !trigger )
         continue;
 
-      trigger->bbox3D.Draw(GFX_RED);
+      trigger->bbox3D.Draw( GFX_RED );
     }
   }
 
@@ -354,7 +354,7 @@ namespace GOTHIC_ENGINE {
       margin = textHeight;
 
       leftView = new zCView( margin, 0, 8192 - margin, 8192 );
-      rightView = new zCView( margin + 8192 * 0.6f, 0, 8192 - margin, 8192 );
+      rightView = new zCView( static_cast<int>( margin + 8192 * 0.6f ), 0, 8192 - margin, 8192 );
       mainView->InsertItem( leftView );
       mainView->InsertItem( rightView );
     }
@@ -363,12 +363,13 @@ namespace GOTHIC_ENGINE {
     rightView->ClrPrintwin();
     textLinesLeft = 0;
     textLinesRight = 0;
-    
+
     ShowTriggerBoxes();
     ShowVobsVisualNames();
 
     if ( TryPrintInfo() ) {
-      mainView->SetSize( textLinesRight == 0 ? xsize / 1.7 : xsize, ysize );
+      const int viewWidth = textLinesRight == 0 ? static_cast<int>( xsize / 1.7 ) : xsize;
+      mainView->SetSize( viewWidth, ysize );
       return;
     }
 

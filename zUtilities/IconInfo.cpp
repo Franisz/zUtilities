@@ -23,7 +23,9 @@ namespace GOTHIC_ENGINE {
 
     float z = ZenDef( 0.9f, 0.9f, 1.1f, 1.1f );
     zCTexture* texture = texture->Load( texName, true );
-    zrenderer->DrawTile( texture, zVEC2( px1, py1 ), zVEC2( px2, py2 ), z, zVEC2( 0, 0 ), zVEC2( 1.0f, 1.0f ), color );
+    const zVEC2 topLeft( static_cast<float>( px1 ), static_cast<float>( py1 ) );
+    const zVEC2 bottomRight( static_cast<float>( px2 ), static_cast<float>( py2 ) );
+    zrenderer->DrawTile( texture, topLeft, bottomRight, z, zVEC2( 0.0f, 0.0f ), zVEC2( 1.0f, 1.0f ), color );
     texture->Release();
   }
 
@@ -32,7 +34,7 @@ namespace GOTHIC_ENGINE {
       return;
 
     int x = vx + vsize + screen->FontY() / 10;
-    int y = vy + (screen->any( py2 ) - vy) / 2 - screen->FontY() / 2;
+    int y = vy + ( screen->any( py2 ) - vy ) / 2 - screen->FontY() / 2;
 
     zCView* view = new zCView( 0, 0, 8192, 8192 );
     view->SetFontColor( zCOLOR( 255, 255, 255, color.alpha ) );
@@ -43,20 +45,20 @@ namespace GOTHIC_ENGINE {
   }
 
   int IconInfo::GetSize() {
-    if (!text.Length()) {
+    if ( !text.Length() ) {
       return vsize;
     }
 
-    return vsize + screen->FontY() / 10 + screen->FontSize(text);
+    return vsize + screen->FontY() / 10 + screen->FontSize( text );
   }
 
   void IconInfo::RestoreViewport() {
     int ScreenX, ScreenY, ScreenSX, ScreenSY;
-    screen->GetViewport(ScreenX, ScreenY, ScreenSX, ScreenSY);
-    zrenderer->SetViewport(ScreenX, ScreenY, ScreenSX, ScreenSY);
+    screen->GetViewport( ScreenX, ScreenY, ScreenSX, ScreenSY );
+    zrenderer->SetViewport( ScreenX, ScreenY, ScreenSX, ScreenSY );
   }
 
-  IconInfo::IconInfo( int x, int y, int size, zCOLOR color, zSTRING texName, zSTRING text = "" )
+  IconInfo::IconInfo( int x, int y, int size, zCOLOR color, zSTRING texName, zSTRING text )
     : vx( x ), vy( y ), vsize( size ), color( color ), texName( texName ), text( text ) {
     Draw();
   };
