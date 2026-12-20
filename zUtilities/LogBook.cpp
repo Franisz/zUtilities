@@ -68,13 +68,8 @@ namespace GOTHIC_ENGINE {
   }
 
   void LogBook::AddTopic( oCLogTopic* topic ) {
-    if ( Options::LogBookSortTopics ) {
-      zCList<oCLogTopic>& topics = oCLogManager::GetLogManager().m_lstTopics;
-      if ( topics.Get( 0 ) != topic && topics.IsInList( topic ) ) {
-        topics.Remove( topic );
-        topics.Insert( topic );
-      }
-    }
+    if ( Options::LogBookSortTopics )
+      oCLogManager::GetLogManager().m_lstTopics.MoveToFront( topic );
 
     if ( unreadTopics.IsInList( topic->m_strDescription ) || newTopics.IsInList( topic->m_strDescription ) )
       return;
