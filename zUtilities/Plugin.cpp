@@ -47,6 +47,7 @@ namespace GOTHIC_ENGINE {
   void Game_Exit() {
     for ( ; popups.GetNum() > 0; )
       delete popups[0];
+    DamageTypes::styles.clear();
     ClearFadingBodies();
     noGrass.RestoreVisibility();
   }
@@ -151,6 +152,9 @@ namespace GOTHIC_ENGINE {
   }
 
   void Game_DefineExternals() {
+    DamageTypes::RegisterDefaults();
+    parser->DefineExternal( "zUtilities_RegisterDamageType", DamageTypes::RegisterExternal, zPAR_TYPE_VOID,
+      zPAR_TYPE_STRING, zPAR_TYPE_INT, zPAR_TYPE_INT, zPAR_TYPE_INT, zPAR_TYPE_INT, 0 );
   }
 
   void Game_ApplyOptions() {

@@ -2865,6 +2865,9 @@
     <ClInclude Include="FocusColor.h">
       <Filter>Plugin\Workspace\Features\FocusColor</Filter>
     </ClInclude>
+    <ClInclude Include="DamageTypes.h">
+      <Filter>Plugin\Workspace\Features\DamagePopup</Filter>
+    </ClInclude>
     <ClInclude Include="DamagePopup.h">
       <Filter>Plugin\Workspace\Features\DamagePopup</Filter>
     </ClInclude>

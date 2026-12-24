@@ -38,15 +38,13 @@ namespace GOTHIC_ENGINE {
     bool isCrit;
     int mode;
     int dmgAmount;
-    int dmgIndex;
     zSTRING icon;
     zCOLOR color = zCOLOR( 240, 220, 194 );
     float alpha = 255.0f;
     float scale;
 
     void SetMoveMode();
-    void SetColor( oCNpc::oSDamageDescriptor& desc );
-    void SetIcon();
+    void SetAppearance( const oCNpc::oSDamageDescriptor& desc );
     void SetScale();
     float GetRandomDist( float start, int random, bool invertable );
     float Scale( float p, float max );
