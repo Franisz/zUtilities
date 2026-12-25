@@ -50,6 +50,7 @@ This is a plugin with a set of many quality-of-life and utility features made fo
   - Popup scale depends on the amount of damage dealt compared to the target's max hp, the fact if the hit was critical or not and `Scale` option from `SystemPack.ini`. Base scale can also be adjusted in `gothic.ini` with `DamagePopupScale`.
   - Icons and base colors are unique for every damage type and each can be separately disabled in `gothic.ini` with `DamagePopupShowIcons` and, `DamagePopupColorDmgTypes` options.
   - By default the number has the same color as the icon, but it can be disabled in `gothic.ini` with `DamagePopupColorOnlyIcon` option.
+  - Mods can [register custom damage icons and colors](#custom-damage-popups-for-modders) from Daedalus.
 
 - Adds few features for status bars.
 
@@ -175,6 +176,24 @@ This is a plugin with a set of many quality-of-life and utility features made fo
 - Insert all items into inventory with `zutilities giveallitems` command.
 
 - Check currently used plugin version through in game console with `zutilities version` command.
+
+### Custom damage popups for modders
+
+The Daedalus external `zUtilities_RegisterDamageType(var string icon, var int damageType, var int r, var int g, var int b)` returns `void`. Call it from your existing `INIT_GLOBAL`, for example with a poison texture supplied by your mod.
+
+```daedalus
+const int DAM_POISON = 256;
+
+func void INIT_GLOBAL()
+{
+    zUtilities_RegisterDamageType("MYMOD_POISON", DAM_POISON, 100, 220, 60);
+};
+```
+
+- Pass the texture name directly. For `MYMOD_POISON-C.TEX`, use `"MYMOD_POISON"`. zUtilities adds no prefix.
+- Use one positive bit flag beyond Gothic's eight built-in flags, such as `256`, `512` or `1024`. Empty names, built-in flags and combined masks are ignored during registration. RGB channels are clamped to 0–255. Registering the same flag again updates future popups.
+- Your mod must include the flag in the hit's `oSDamageDescriptor.enuModeDamage`. A registered flag takes priority over built-in types, so `DAM_FIRE | DAM_POISON` shows poison. If several registered flags match, the lowest one wins. Otherwise the usual damage selection applies.
+- The popup settings and special colors for critical hits, party members, zero damage and healing still apply. Registration only controls the popup. It adds no damage calculation or NPC protection slot, and changing HP directly without an `OnDamage` event creates no popup.
 
 ### Options
 

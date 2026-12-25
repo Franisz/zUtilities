@@ -51,15 +51,6 @@ namespace GOTHIC_ENGINE {
   }
 
   FocusStatusBar::FocusStatusBar() : StatusBar( ogame->focusBar ) {
-    iconCache[oEDamageIndex_Barrier] = "DMGICON_UNKNOWN";
-    iconCache[oEDamageIndex_Blunt] = "DMGICON_BLUNT";     // https://game-icons.net/1x1/lorc/cross-mark.html
-    iconCache[oEDamageIndex_Edge] = "DMGICON_EDGE";       // https://game-icons.net/1x1/lorc/ragged-wound.html
-    iconCache[oEDamageIndex_Fire] = "DMGICON_FIRE";       // https://game-icons.net/1x1/lorc/burning-embers.html
-    iconCache[oEDamageIndex_Fly] = "DMGICON_FLY";         // https://game-icons.net/1x1/lorc/fluffy-trefoil.html
-    iconCache[oEDamageIndex_Magic] = "DMGICON_MAGIC";     // https://game-icons.net/1x1/delapouite/polar-star.html
-    iconCache[oEDamageIndex_Point] = "DMGICON_POINT";     // https://game-icons.net/1x1/skoll/bullseye.html
-    iconCache[oEDamageIndex_Fall] = "DMGICON_FALL";       // https://game-icons.net/1x1/sbed/falling.html
-    iconCache[oEDamageIndex_MAX] = "DMGICON_UNKNOWN";     // https://game-icons.net/1x1/lorc/scar-wound.html
   }
 
   bool FocusStatusBar::NeedAdjustPosition( int x, int y, oCNpc* npc, const FocusNameLayout& nameLayout ) {
@@ -427,11 +418,9 @@ namespace GOTHIC_ENGINE {
 
     data.text = status.immune ? ImmuneAbbreviation : zSTRING( status.value );
 
-    data.texture = Options::TargetProtectionIconStyle
-      ? CrackedShieldTexture
-      : GetIconNameByDamageIndex( status.damageIndex );
-
-    data.color = Colors::GetColorByDamageIndex( status.damageIndex );
+    const auto& style = DamageTypes::ByIndex( status.damageIndex );
+    data.texture = Options::TargetProtectionIconStyle ? CrackedShieldTexture : style.icon;
+    data.color = status.damageIndex == oEDamageIndex_Barrier ? Colors::White : style.color;
     data.color.alpha = alpha;
 
     return data;
@@ -548,12 +537,5 @@ namespace GOTHIC_ENGINE {
     GetOutsideValuePosition( x, y, valueView->FontY(), valueView->FontSize( str ) );
     valueView->SetFontColor( zCOLOR( valueView->color.r, valueView->color.g, valueView->color.b, bar->alpha ) );
     valueView->Print( x, y, str );
-  }
-
-  const zSTRING& FocusStatusBar::GetIconNameByDamageIndex( const oEIndexDamage& index ) {
-    if ( index < 0 || index >= oEDamageIndex_MAX )
-      return iconCache[oEDamageIndex_MAX]; // fallback
-
-    return iconCache[index];
   }
 }

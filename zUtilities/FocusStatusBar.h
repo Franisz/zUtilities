@@ -92,7 +92,6 @@ namespace GOTHIC_ENGINE {
     int focusNameY = 0;
 
     zSTRING ImmuneAbbreviation = "IMM";
-    zSTRING iconCache[oEDamageIndex_MAX + 1];
 
     bool BuildProtectionModel( oCNpc* npc );
     void FillDamageIndexesBuffer();
@@ -113,7 +112,5 @@ namespace GOTHIC_ENGINE {
     ProtectionIconRenderData BuildIconRenderData( const NpcProtectionStatus& status, unsigned char alpha );
     void MoveFocusBar( int x, int y, oCNpc* npc );
     virtual void PrintValueOutside( zSTRING& str ) override;
-
-    const zSTRING& GetIconNameByDamageIndex( const oEIndexDamage& index );
   };
 }

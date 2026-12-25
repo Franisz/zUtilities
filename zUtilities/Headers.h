@@ -26,6 +26,7 @@
 #include "FocusColor.h"
 #include "QuickSave.h"
 #include "ItemLabel.h"
+#include "DamageTypes.h"
 #include "DamagePopup.h"
 #include "StatusBar.h"
 #include "HealthStatusBar.h"

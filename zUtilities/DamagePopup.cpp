@@ -109,83 +109,36 @@ namespace GOTHIC_ENGINE {
     }
   }
 
-  void DamagePopup::SetColor( oCNpc::oSDamageDescriptor& desc ) {
-    if ( Options::DamagePopupColorDmgTypes )
-      switch ( dmgIndex )
-      {
-      case oEIndexDamage::oEDamageIndex_Edge:
-        color = zCOLOR( 240, 220, 194 );
-        break;
-      case oEIndexDamage::oEDamageIndex_Blunt:
-        color = zCOLOR( 255, 218, 121 );
-        break;
-      case oEIndexDamage::oEDamageIndex_Point:
-        color = zCOLOR( 211, 255, 117 );
-        break;
-      case oEIndexDamage::oEDamageIndex_Fire:
-        color = zCOLOR( 230, 126, 34 );
-        break;
-      case oEIndexDamage::oEDamageIndex_Magic:
-        color = zCOLOR( 224, 86, 253 );
-        break;
-      case oEIndexDamage::oEDamageIndex_Fly:
-        color = zCOLOR( 107, 244, 255 );
-        break;
-      case oEIndexDamage::oEDamageIndex_Fall:
-        color = zCOLOR( 191, 222, 255 );
-        break;
-      }
+  static const DamageTypes::Style& GetDamageStyle( const oCNpc::oSDamageDescriptor& desc ) {
+    if ( const auto* custom = DamageTypes::FindCustom( desc.enuModeDamage ) )
+      return *custom;
 
-    if ( desc.pNpcAttacker != nullptr ) {
-      if ( desc.pNpcAttacker == player ) {
-        if ( isCrit )
-          color = zCOLOR( 231, 76, 60 );
-      }
-      else if ( desc.pNpcAttacker->GetAivar( "AIV_PARTYMEMBER" ) )
-        color = zCOLOR( 51, 235, 255 );
-    }
+    int effectiveDamage[oEDamageIndex_MAX];
+    for ( int i = 0; i < oEDamageIndex_MAX; ++i )
+      effectiveDamage[i] = static_cast<int>( desc.aryDamageEffective[i] );
 
-    //if ( target == player )
-    //  color = zCOLOR( 255, 0, 0 );
-
-    if ( dmgAmount == 0 )
-      color = zCOLOR( 148, 144, 136 );
-    else if ( dmgAmount < 0 )
-      color = zCOLOR( 255, 105, 180 );
+    return DamageTypes::ByIndex( GetTopDmgIndex( effectiveDamage, desc.enuModeDamage ) );
   }
 
-  void DamagePopup::SetIcon() {
-    switch ( dmgIndex )
-    {
-    case oEIndexDamage::oEDamageIndex_Edge:
-      icon = "EDGE"; // https://game-icons.net/1x1/lorc/ragged-wound.html
-      break;
-    case oEIndexDamage::oEDamageIndex_Blunt:
-      icon = "BLUNT"; // https://game-icons.net/1x1/lorc/cross-mark.html
-      break;
-    case oEIndexDamage::oEDamageIndex_Point:
-      icon = "POINT"; // https://game-icons.net/1x1/skoll/bullseye.html
-      break;
-    case oEIndexDamage::oEDamageIndex_Fire:
-      icon = "FIRE"; // https://game-icons.net/1x1/lorc/burning-embers.html
-      break;
-    case oEIndexDamage::oEDamageIndex_Magic:
-      icon = "MAGIC"; // https://game-icons.net/1x1/delapouite/polar-star.html
-      break;
-    case oEIndexDamage::oEDamageIndex_Fly:
-      icon = "FLY"; // https://game-icons.net/1x1/lorc/fluffy-trefoil.html
-      break;
-    case oEIndexDamage::oEDamageIndex_Fall:
-      icon = "FALL"; // https://game-icons.net/1x1/sbed/falling.html
-      break;
-    default:
-      icon = "UNKNOWN"; // https://game-icons.net/1x1/lorc/scar-wound.html
-      break;
+  void DamagePopup::SetAppearance( const oCNpc::oSDamageDescriptor& desc ) {
+    if ( dmgAmount < 0 ) {
+      icon = "DMGICON_HEAL";
+      color = zCOLOR( 255, 105, 180 );
+      return;
     }
 
-    if ( dmgAmount < 0 ) {
-      icon = "HEAL";
-    }
+    const auto& style = GetDamageStyle( desc );
+    icon = style.icon;
+    if ( Options::DamagePopupColorDmgTypes )
+      color = style.color;
+
+    // The constructor admits only the player and party members.
+    if ( dmgAmount == 0 )
+      color = Colors::Gray;
+    else if ( desc.pNpcAttacker != player )
+      color = zCOLOR( 51, 235, 255 );
+    else if ( isCrit )
+      color = zCOLOR( 231, 76, 60 );
   }
 
   void DamagePopup::SetScale() {
@@ -337,7 +290,13 @@ namespace GOTHIC_ENGINE {
     if ( !Options::DamagePopupShowIcons ) return;
 
     x += space;
-    zCTexture* texture = texture->Load( "DMGICON_" + icon, true );
+    auto texture = zCTexture::Load( icon, false );
+    if ( !texture ) {
+      icon = DamageTypes::UnknownIcon;
+      texture = zCTexture::Load( icon, true );
+      if ( !texture )
+        return;
+    }
     float iconSize = height;
     zrenderer->DrawTile( texture, zVEC2( x, y ), zVEC2( x + iconSize, y + iconSize ), z, zVEC2( 0, 0 ), zVEC2( 1.0f, 1.0f ), iconColor );
     x += iconSize + space;
@@ -359,14 +318,8 @@ namespace GOTHIC_ENGINE {
     this->dmgAmount = dmgAmount;
     this->isCrit = isCrit;
 
-    int aryDamageEffective[oEDamageIndex::oEDamageIndex_MAX];
-    for ( int i = 0; i < oEDamageIndex::oEDamageIndex_MAX; i++ )
-      aryDamageEffective[i] = (int)desc.aryDamageEffective[i];
-
-    dmgIndex = GetTopDmgIndex( aryDamageEffective, desc.enuModeDamage );
     SetMoveMode();
-    SetColor( desc );
-    SetIcon();
+    SetAppearance( desc );
     SetScale();
 
     creationTimeInSecs = ztimer->totalTimeFloat / 1000.0f;
