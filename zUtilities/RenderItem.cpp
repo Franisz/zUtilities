@@ -4,7 +4,9 @@
 namespace GOTHIC_ENGINE {
   HOOK Hook_CMovementTracker_UpdatePlayerPos PATCH( &zCMovementTracker::UpdatePlayerPos, &zCMovementTracker::UpdatePlayerPos_Union );
   void zCMovementTracker::UpdatePlayerPos_Union( zVEC3 const& position ) {
-    if ( Options::CenterInvItems && player->inventory2.IsOpen() && !player->inventory2.GetNextContainerLeft( &player->inventory2 ) ) {
+    // A title-screen world can update the camera without a player.
+    if ( Options::CenterInvItems && player && camVob && player->inventory2.IsOpen()
+      && !player->inventory2.GetNextContainerLeft( &player->inventory2 ) ) {
       zVEC3 rightVector = camVob->GetRightVectorWorld() * 115.0f;
       THISCALL( Hook_CMovementTracker_UpdatePlayerPos )( position + rightVector );
       return;
