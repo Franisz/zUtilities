@@ -34,11 +34,11 @@ namespace GOTHIC_ENGINE {
     zCOLOR InterColor( oCMobInter* inter );
     zCOLOR NpcColor( oCNpc* npc );
     zCOLOR ItemColor( oCItem* item );
-    bool TryPrintFocus( int x, int y, zSTRING name, zCVob* vob );
+    bool TryPrintFocus( int& x, int& y, zSTRING name, zCVob* vob );
     void TryAddIcons( int x, int y, zSTRING name, bool showPickpocket, bool showXpReward );
 
   public:
-    bool CanPrintFocus( zCView* view, int x, int y, const zSTRING& text );
+    bool CanPrintFocus( zCView* view, int& x, int& y, const zSTRING& text );
     void Clear();
     void Loop();
   };

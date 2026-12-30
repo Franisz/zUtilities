@@ -18,11 +18,10 @@ namespace GOTHIC_ENGINE {
     }
   }
 
-  class StatusBar {
+  class StatusBar : public BarLayout {
   private:
 
     zCView* predictView = nullptr;
-    zCView* focusView = nullptr;
 
     int GetValueFromItem( oCItem* item, int atr );
     int GetRestoreValue();
@@ -34,7 +33,6 @@ namespace GOTHIC_ENGINE {
 
   protected:
     zCView* valueView = nullptr;
-    oCViewStatusBar* bar = nullptr;
     int restoreAttribute = -1;
     zCArray<zSTRING> symbols;
     zSTRING name;
@@ -42,7 +40,7 @@ namespace GOTHIC_ENGINE {
     void PrintValue();
     virtual void PrintValueOutside( zSTRING& str );
     bool IsBarActive();
-    StatusBar( oCViewStatusBar* bar );
+    StatusBar( oCViewStatusBar* view, Feature id );
     virtual zSTRING GetBarValue();
     bool CanLoop();
 
@@ -54,6 +52,7 @@ namespace GOTHIC_ENGINE {
       Inside
     };
 
+    virtual ~StatusBar() = default;
     virtual void Loop();
     virtual bool Init();
     virtual void Clear();

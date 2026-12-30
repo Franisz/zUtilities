@@ -102,7 +102,7 @@ namespace GOTHIC_ENGINE {
     if ( !Options::RecoveryVisualization )
       return;
 
-    if ( !IsBarActive() )
+    if ( !IsBarActive() || !bar->range_bar )
       return;
 
     int value = GetRestoreValue();
@@ -123,6 +123,9 @@ namespace GOTHIC_ENGINE {
       return;
 
     if ( !IsBarActive() )
+      return;
+
+    if ( Options::StatusBarValueMode == Inside && !bar->range_bar )
       return;
 
     valueView = new zCView( 0, 0, 8192, 8192 );
@@ -169,7 +172,7 @@ namespace GOTHIC_ENGINE {
   }
 
   void StatusBar::ChangeBarPos() {
-    if ( userPos.GetNum() != 4 )
+    if ( Locked( position ) || userPos.GetNum() != 4 )
       return;
 
     if ( !IsBarActive() )
@@ -187,8 +190,8 @@ namespace GOTHIC_ENGINE {
     if ( x2 <= 0 || y2 <= 0 )
       return;
 
-    bar->SetPos( x1, y1 );
-    bar->SetSize( x2, y2 );
+    SetBarPos( x1, y1 );
+    SetBarSize( x2, y2 );
   }
 
   void StatusBar::Clear() {
@@ -212,10 +215,8 @@ namespace GOTHIC_ENGINE {
     PrintValue();
   }
 
-  StatusBar::StatusBar( oCViewStatusBar* bar ) {
-    this->bar = bar;
-
-    if ( Options::StatusBarValueMode == Inside && !playerHelper.GetSysScale() )
-      this->bar->vsizey = static_cast<int>( this->bar->vsizey * 1.15 );
+  StatusBar::StatusBar( oCViewStatusBar* view, Feature id ) : BarLayout( view, id ) {
+    if ( !Locked( position ) && Options::StatusBarValueMode == Inside && !playerHelper.GetSysScale() )
+      SetBarSize( bar->vsizex, static_cast<int>( bar->vsizey * 1.15 ) );
   }
 }

@@ -15,7 +15,7 @@ namespace GOTHIC_ENGINE {
     return true;
   }
 
-  HealthStatusBar::HealthStatusBar() : StatusBar( ogame->hpBar )
+  HealthStatusBar::HealthStatusBar( oCViewStatusBar* view ) : StatusBar( view, Feature::HealthBarPos )
   {
     restoreAttribute = NPC_ATR_HITPOINTSMAX;
   }

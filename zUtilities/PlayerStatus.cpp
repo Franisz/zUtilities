@@ -494,34 +494,17 @@ namespace GOTHIC_ENGINE {
   }
 
   void PlayerStatus::StatusBars() {
-    if ( !hpBar )
-    {
-      hpBar = new HealthStatusBar();
-      hpBar->Init();
-    }
+    UpdateBar( hpBar, ogame->hpBar );
+    UpdateBar( manaBar, ogame->manaBar );
+    UpdateBar( focusBar, ogame->focusBar );
+    UpdateBar( swimBar, ogame->swimBar );
+  }
 
-    if ( !manaBar )
-    {
-      manaBar = new ManaStatusBar();
-      manaBar->Init();
-    }
-
-    if ( !focusBar )
-    {
-      focusBar = new FocusStatusBar();
-      focusBar->Init();
-    }
-
-    if ( !swimBar )
-    {
-      swimBar = new SwimStatusBar();
-      swimBar->Init();
-    }
-
-    hpBar->Loop();
-    manaBar->Loop();
-    focusBar->Loop();
-    swimBar->Loop();
+  void PlayerStatus::ReleaseBars() {
+    ReleaseBar( hpBar, ogame ? ogame->hpBar : nullptr );
+    ReleaseBar( manaBar, ogame ? ogame->manaBar : nullptr );
+    ReleaseBar( focusBar, ogame ? ogame->focusBar : nullptr );
+    ReleaseBar( swimBar, ogame ? ogame->swimBar : nullptr );
   }
 
   void PlayerStatus::Clear() {

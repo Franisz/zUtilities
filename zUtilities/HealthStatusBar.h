@@ -4,7 +4,7 @@
 namespace GOTHIC_ENGINE {
   class HealthStatusBar : public StatusBar {
   public:
-    HealthStatusBar();
+    explicit HealthStatusBar( oCViewStatusBar* view );
     virtual bool Init() override;
   };
 }

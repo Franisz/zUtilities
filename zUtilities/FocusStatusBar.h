@@ -63,7 +63,7 @@ namespace GOTHIC_ENGINE {
 
   class FocusStatusBar : public StatusBar {
   public:
-    FocusStatusBar();
+    explicit FocusStatusBar( oCViewStatusBar* view );
     bool NeedAdjustPosition( int x, int y, oCNpc* npc, const FocusNameLayout& nameLayout );
     void GetFocusNamePosition( int& x, int& y ) const;
 
@@ -110,6 +110,7 @@ namespace GOTHIC_ENGINE {
     bool CanRenderProtectionStatus( oCNpc* npc, oEIndexDamage damageIndex ) const;
 
     ProtectionIconRenderData BuildIconRenderData( const NpcProtectionStatus& status, unsigned char alpha );
+    bool AboveEnemy() const;
     void MoveFocusBar( int x, int y, oCNpc* npc );
     virtual void PrintValueOutside( zSTRING& str ) override;
   };

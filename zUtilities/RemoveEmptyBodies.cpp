@@ -78,7 +78,7 @@ namespace GOTHIC_ENGINE {
 
   HOOK Ivk_CheckRemoveNpc_Union PATCH( &oCSpawnManager::CheckRemoveNpc, &oCSpawnManager::CheckRemoveNpc_Union );
   int oCSpawnManager::CheckRemoveNpc_Union( oCNpc* npc ) {
-    if ( !npc )
+    if ( !npc || !FeatureLocks::ready || Locked( Feature::RemoveEmptyBodies ) )
       return THISCALL( Ivk_CheckRemoveNpc_Union )( npc );
 
     const bool tracked = fadingBodies.find( npc ) != fadingBodies.end();

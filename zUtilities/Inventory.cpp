@@ -32,10 +32,11 @@ namespace GOTHIC_ENGINE {
   }
 
   void HandleMunitionLoop() {
-    if ( !Options::ActivateUsedMunition )
+    const bool highlight = Options::ActivateUsedMunition && !Locked( Feature::ActivateUsedMunition );
+    // On a transition to locked, validate and clear only our own cached mark.
+    if ( !highlight && !lastActiveMunition )
       return;
-
-    if ( !player->inventory2.IsOpen() )
+    if ( highlight && !player->inventory2.IsOpen() )
       return;
 
     if ( lastActiveMunition ) {
@@ -46,7 +47,7 @@ namespace GOTHIC_ENGINE {
       }
     }
 
-    if ( playerStatus.traderNpc ) {
+    if ( !highlight || playerStatus.traderNpc ) {
       HandleMunition( nullptr );
       return;
     }

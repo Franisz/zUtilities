@@ -50,7 +50,11 @@ namespace GOTHIC_ENGINE {
       DamageMaskHelper::ClearRangedDamage();
   }
 
-  FocusStatusBar::FocusStatusBar() : StatusBar( ogame->focusBar ) {
+  FocusStatusBar::FocusStatusBar( oCViewStatusBar* view ) : StatusBar( view, Feature::ShowEnemyBarAboveHim ) {
+  }
+
+  bool FocusStatusBar::AboveEnemy() const {
+    return Options::ShowEnemyBarAboveHim && !Locked( Feature::ShowEnemyBarAboveHim );
   }
 
   bool FocusStatusBar::NeedAdjustPosition( int x, int y, oCNpc* npc, const FocusNameLayout& nameLayout ) {
@@ -68,7 +72,7 @@ namespace GOTHIC_ENGINE {
     if ( showProtection ) {
       BuildProtectionLayout( layout );
 
-      if ( Options::ShowEnemyBarAboveHim && layout.placement == FocusStatusProtectionPlacement::TOP ) {
+      if ( AboveEnemy() && layout.placement == FocusStatusProtectionPlacement::TOP ) {
         valueOffsetY = layout.startY - bar->vposy;
       }
 
@@ -79,7 +83,7 @@ namespace GOTHIC_ENGINE {
       RenderProtectionWithLayout( layout );
 
     PrintValue();
-    return Options::ShowEnemyBarAboveHim;
+    return AboveEnemy();
   }
 
   bool FocusStatusBar::Init() {
@@ -321,12 +325,12 @@ namespace GOTHIC_ENGINE {
     layout.contentHeight = rowY - verticalMargin;
 
     layout.startX = bar->vposx + bar->vsizex / 2 - layout.contentWidth / 2;
-    if ( Options::ShowEnemyBarAboveHim ) {
+    if ( AboveEnemy() ) {
       const int valueSpace = outsideValue ? bar->vsizey / 2 + layout.fontY : 0;
       const int requiredBarY = valueSpace + layout.contentHeight + layout.margin;
       const int nameHeight = GetFocusNameHeight();
       const int belowBar = max( bar->vsizey, bar->vsizey / 2 + focusNameLayout.fontY + nameHeight );
-      bar->SetPos( bar->vposx, max( requiredBarY, min( 8192 - belowBar, bar->vposy ) ) );
+      SetBarPos( bar->vposx, max( requiredBarY, min( 8192 - belowBar, bar->vposy ) ) );
       layout.startY = bar->vposy - layout.margin - layout.contentHeight;
     }
     else {
@@ -342,7 +346,7 @@ namespace GOTHIC_ENGINE {
           valueOffsetY = -bar->vsizey - 2 * layout.margin - layout.fontY;
       }
       else {
-        bar->SetPos( bar->vposx, max( 0, 8192 - belowBar ) );
+        SetBarPos( bar->vposx, max( 0, 8192 - belowBar ) );
         layout.startY = bar->vposy + bar->vsizey + layout.margin + valueSpace;
       }
     }
@@ -432,7 +436,7 @@ namespace GOTHIC_ENGINE {
     if ( !bar )
       return;
 
-    if ( Options::ShowEnemyBarAboveHim ) {
+    if ( AboveEnemy() ) {
       x = bar->vposx + bar->vsizex / 2 - focusNameLayout.textWidth / 2;
       y = bar->vposy + bar->vsizey / 2 + focusNameLayout.fontY;
     }
@@ -447,7 +451,7 @@ namespace GOTHIC_ENGINE {
   }
 
   void FocusStatusBar::AvoidFocusNameOverlap( const ProtectionLayout& layout ) {
-    if ( Options::ShowEnemyBarAboveHim )
+    if ( AboveEnemy() )
       return;
 
     const int nameWidth = focusNameLayout.textWidth + focusNameLayout.iconsWidth;
@@ -487,7 +491,7 @@ namespace GOTHIC_ENGINE {
   }
 
   void FocusStatusBar::MoveFocusBar( int x, int y, oCNpc* npc ) {
-    if ( !Options::ShowEnemyBarAboveHim )
+    if ( !AboveEnemy() )
       return;
 
     if ( !IsBarActive() )
@@ -512,12 +516,12 @@ namespace GOTHIC_ENGINE {
     const int aboveBar = outsideValue ? bar->vsizey / 2 + screen->FontY() : 0;
     y = max( aboveBar, min( 8192 - belowBar, y - static_cast<int>( screen->FontY() * 1.75f ) ) );
 
-    bar->SetPos( x, y );
+    SetBarPos( x, y );
   }
 
   void FocusStatusBar::GetOutsideValuePosition( int& x, int& y, int fontY, int textWidth ) const {
     x = bar->vposx + bar->vsizex / 2 - textWidth / 2;
-    if ( Options::ShowEnemyBarAboveHim ) {
+    if ( AboveEnemy() ) {
       int offsetY = bar->vsizey / 2 + fontY;
       y = bar->vposy - offsetY + valueOffsetY;
     }

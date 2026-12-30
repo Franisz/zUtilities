@@ -61,6 +61,7 @@ namespace GOTHIC_ENGINE {
       return;
     }
 
+    FeatureMenu::Update( *this );
     THISCALL( Hook_zCMenu_HandleFrame )( frame );
   }
 

@@ -2,7 +2,7 @@
 // Union SOURCE file
 
 namespace GOTHIC_ENGINE {
-  SwimStatusBar::SwimStatusBar() : StatusBar( ogame->swimBar )
+  SwimStatusBar::SwimStatusBar( oCViewStatusBar* view ) : StatusBar( view, Feature::SwimBarPos )
   {
   }
 

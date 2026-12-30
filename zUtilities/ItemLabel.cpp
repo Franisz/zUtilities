@@ -246,7 +246,8 @@ namespace GOTHIC_ENGINE {
         texture = "DOCS"; // https://game-icons.net/1x1/lorc/tied-scroll.html
       }
 
-      color = ( !playerStatus.KnowStateFunc( item ) ) ? statePink : color;
+      if ( !Locked( Feature::UnreadDocuments ) && !playerStatus.KnowStateFunc( item ) )
+        color = statePink;
       return;
     }
 

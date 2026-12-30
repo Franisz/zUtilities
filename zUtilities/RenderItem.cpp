@@ -2,10 +2,14 @@
 // Union SOURCE file
 
 namespace GOTHIC_ENGINE {
+  static bool CenterInventoryItem() {
+    return Options::CenterInvItems && !Locked( Feature::CenterInvItems );
+  }
+
   HOOK Hook_CMovementTracker_UpdatePlayerPos PATCH( &zCMovementTracker::UpdatePlayerPos, &zCMovementTracker::UpdatePlayerPos_Union );
   void zCMovementTracker::UpdatePlayerPos_Union( zVEC3 const& position ) {
     // A title-screen world can update the camera without a player.
-    if ( Options::CenterInvItems && player && camVob && player->inventory2.IsOpen()
+    if ( CenterInventoryItem() && player && camVob && player->inventory2.IsOpen()
       && !player->inventory2.GetNextContainerLeft( &player->inventory2 ) ) {
       zVEC3 rightVector = camVob->GetRightVectorWorld() * 115.0f;
       THISCALL( Hook_CMovementTracker_UpdatePlayerPos )( position + rightVector );
@@ -20,9 +24,33 @@ namespace GOTHIC_ENGINE {
   float renderRotate = 0;
   bool renderNow = false;
 
+  // Scope the preview transform to one draw. A mod may take over next frame.
+  struct PreviewLayout {
+    zCView* view = nullptr;
+    int x, y, width, height;
+
+    void Save( zCView* itemView ) {
+      view = itemView;
+      x = view->pposx;
+      y = view->pposy;
+      width = view->psizex;
+      height = view->psizey;
+    }
+
+    ~PreviewLayout() {
+      if ( !view )
+        return;
+      view->pposx = x;
+      view->pposy = y;
+      view->psizex = width;
+      view->psizey = height;
+    }
+  };
+
   HOOK Hook_oCItem_RenderItem PATCH( &oCItem::RenderItem, &oCItem::RenderItem_Union );
   void oCItem::RenderItem_Union( zCWorld* wld, zCViewBase* view, float rotate ) {
-    if ( Options::CenterInvItems ) {
+    PreviewLayout layout;
+    if ( CenterInventoryItem() ) {
       bool IsCenterItem = false;
       auto list = oCItemContainer::contList.GetNextInList();
 
@@ -42,6 +70,7 @@ namespace GOTHIC_ENGINE {
           return;
         }
 
+        layout.Save( itemView );
         // Item scale
         const float scale = 2.5f;
         itemView->psizex = static_cast<int>( itemView->psizex * scale );
@@ -76,7 +105,7 @@ namespace GOTHIC_ENGINE {
     }
 
     // Draw item label
-    if ( Options::LabelItems ) {
+    if ( Options::LabelItems && !Locked( Feature::LabelItems ) ) {
       if ( !Options::PutLabelBehind ) {
         THISCALL( Hook_oCItem_RenderItem )( wld, view, rotate );
         ItemLabel label = ItemLabel( this, view );
@@ -89,23 +118,30 @@ namespace GOTHIC_ENGINE {
     THISCALL( Hook_oCItem_RenderItem )( wld, view, rotate );
   }
 
+  void ResetItemRender() {
+    renderWld = nullptr;
+    renderView = nullptr;
+    renderRotate = 0;
+    renderNow = false;
+  }
+
   void RenderSelectedItem() {
-    if ( !Options::CenterInvItems )
+    if ( !CenterInventoryItem() ) {
+      ResetItemRender();
       return;
+    }
 
     if ( player->inventory2.IsOpen() ) {
       oCItemContainer* leftInv = player->inventory2.GetNextContainerLeft( &player->inventory2 );
       oCItem* item = ( leftInv && leftInv->IsActive() ) ? leftInv->GetSelectedItem() : player->inventory2.GetSelectedItem();
 
-      renderNow = true;
       if ( item && renderWld && renderView ) {
+        renderNow = true;
         item->RenderItem( renderWld, renderView, renderRotate );
         zrenderer->SetViewport( 0, 0, zrenderer->vid_xdim, zrenderer->vid_ydim );
       }
     }
 
-    renderWld = nullptr;
-    renderView = nullptr;
-    renderRotate = 0;
+    ResetItemRender();
   }
 }

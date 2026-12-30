@@ -3,3 +3,5 @@
 // User API for zCMenuItemChoice
 // Add your methods here
 
+int ToggleValue_Union( int, int );
+

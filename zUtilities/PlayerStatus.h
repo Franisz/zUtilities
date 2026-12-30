@@ -97,9 +97,9 @@ namespace GOTHIC_ENGINE {
 
   class PlayerStatus {
   private:
-    HealthStatusBar* hpBar;
-    ManaStatusBar* manaBar;
-    SwimStatusBar* swimBar;
+    std::unique_ptr<HealthStatusBar> hpBar;
+    std::unique_ptr<ManaStatusBar> manaBar;
+    std::unique_ptr<SwimStatusBar> swimBar;
     uint multiplierIndex = 0;
     float lastAppliedMotion = 1.0f;
     bool speedSuppressed = false;
@@ -120,7 +120,7 @@ namespace GOTHIC_ENGINE {
     zCArray<zSTRING> stateFuncItems;
     oCItem* stateFuncItem;
     oCNpc* traderNpc;
-    FocusStatusBar* focusBar;
+    std::unique_ptr<FocusStatusBar> focusBar;
     bool CanPickpocketNpc( oCNpc* npc );
     void GetPickpocketInfos();
     bool IsHumanNpcEligibleForXpReward( oCNpc* npc );
@@ -129,6 +129,7 @@ namespace GOTHIC_ENGINE {
     void TryAddStateFunc( zCVob* vob );
     void SuspendTimeMultiplier();
     void ResetTimeMultiplier();
+    void ReleaseBars();
     void ResetSaveReminder();
     void Clear();
     void Loop();

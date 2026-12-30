@@ -2868,6 +2868,18 @@
     <ClInclude Include="DamageTypes.h">
       <Filter>Plugin\Workspace\Features\DamagePopup</Filter>
     </ClInclude>
+    <ClInclude Include="FeatureLocks.h">
+      <Filter>Plugin\Workspace\Plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="BarLayout.h">
+      <Filter>Plugin\Workspace\Plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="FeatureMenu.cpp">
+      <Filter>Plugin\Workspace\Plugin</Filter>
+    </ClInclude>
+    <ClInclude Include="FeatureList.inl">
+      <Filter>Plugin\Workspace\Plugin</Filter>
+    </ClInclude>
     <ClInclude Include="DamagePopup.h">
       <Filter>Plugin\Workspace\Features\DamagePopup</Filter>
     </ClInclude>

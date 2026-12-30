@@ -341,11 +341,15 @@ namespace GOTHIC_ENGINE {
     return "";
   }
 
-  bool FocusColor::TryPrintFocus( int x, int y, zSTRING name, zCVob* vob ) {
+  bool FocusColor::TryPrintFocus( int& x, int& y, zSTRING name, zCVob* vob ) {
     // Scripted icon conditions can print recursively or remove their NPC.
     vobOnScreen = true;
     vob->AddRef();
-    zCOLOR col = GetFocusColor( vob );
+    // A mod supplying its own name color must get the engine's original Print
+    // call. Keep independent icons and optional target placement active.
+    const bool interactive = vob->CastTo<oCMobInter>() && !vob->CastTo<oCMobLockable>();
+    const bool nativeName = Locked( interactive ? Feature::UnreadBookstands : Feature::FocusColors );
+    zCOLOR col = nativeName ? colUnknown : GetFocusColor( vob );
     if ( col.GetDescription() == colUnknown.GetDescription() )
       col = screen->fontColor;
 
@@ -380,20 +384,23 @@ namespace GOTHIC_ENGINE {
     nameLayout.iconsWidth = iconCount * ( iconSize + nameLayout.fontY / 10 );
     nameLayout.iconsHeight = iconCount ? screen->any( screen->nax( iconSize ) ) + screen->any( 1 ) + 1 : 0;
 
-    if ( playerStatus.focusBar && npc && npc->attribute[NPC_ATR_HITPOINTS] > 0 ) {
+    if ( playerStatus.focusBar && ogame
+      && playerStatus.focusBar->Matches( ogame->focusBar ) && npc && npc->attribute[NPC_ATR_HITPOINTS] > 0 ) {
       playerStatus.focusBar->NeedAdjustPosition( x, y, npc, nameLayout );
-      playerStatus.focusBar->GetFocusNamePosition( x, y );
+      if ( !Locked( Feature::ShowEnemyBarAboveHim ) )
+        playerStatus.focusBar->GetFocusNamePosition( x, y );
     }
 
-    if ( ogame->hpBar )
-      col.alpha = ogame->hpBar->alpha;
-
-    focusView->SetFontColor( col );
-    focusView->Print( x, y, name );
+    if ( !nativeName ) {
+      if ( ogame->hpBar )
+        col.alpha = ogame->hpBar->alpha;
+      focusView->SetFontColor( col );
+      focusView->Print( x, y, name );
+    }
     TryAddIcons( x, y, name, showPickpocket, showXpReward );
 
     vob->Release();
-    return true;
+    return !nativeName;
   }
 
   void FocusColor::TryAddIcons( int x, int y, zSTRING name, bool showPickpocket, bool showXpReward ) {
@@ -418,7 +425,7 @@ namespace GOTHIC_ENGINE {
     }
   }
 
-  bool FocusColor::CanPrintFocus( zCView* view, int x, int y, const zSTRING& text ) {
+  bool FocusColor::CanPrintFocus( zCView* view, int& x, int& y, const zSTRING& text ) {
     if ( !player || playerHelper.IsInInfo() || view == focusColor.focusView || focusColor.vobOnScreen )
       return false;
 

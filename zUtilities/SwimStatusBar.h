@@ -8,7 +8,7 @@ namespace GOTHIC_ENGINE {
     virtual zSTRING GetBarValue() override;
 
   public:
-    SwimStatusBar();
+    explicit SwimStatusBar( oCViewStatusBar* view );
     virtual bool Init() override;
   };
 }

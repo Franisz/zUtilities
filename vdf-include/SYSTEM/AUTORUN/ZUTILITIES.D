@@ -127,6 +127,15 @@ instance MenuItem_Opt_Headline(C_MENU_ITEM_DEF)
   dimx    = 8100;
   flags   = flags & ~IT_SELECTABLE;
   flags   = flags | IT_TXT_CENTER;
+  // The plugin reserves userstring[3] on titles and option labels while locked.
+  userstring[0] = Str_GetLocalizedString(
+    "Заблокировано модом",
+    "Blocked by mod",
+    "Durch Mod gesperrt",
+    "Zablokowane przez mod"
+  );
+  userstring[1] = Str_GetLocalizedString("Позиция", "Position", "Position", "Pozycja");
+  userstring[2] = Str_GetLocalizedString("Непрочитанные документы", "Unread documents", "Ungelesene Dokumente", "Nieprzeczytane dokumenty");
   text[0] = Str_GetLocalizedString(
     "НАСТРОЙКИ ZUTILITIES",
     "ZUTILITIES SETTINGS",

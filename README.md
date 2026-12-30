@@ -177,6 +177,10 @@ This is a plugin with a set of many quality-of-life and utility features made fo
 
 - Check currently used plugin version through in game console with `zutilities version` command.
 
+### Mod-controlled feature locks
+
+Mod authors can use global Daedalus integers to disable conflicting zUtilities behaviors at runtime. See the [complete list of flags and custom HUD example](MOD_FEATURES.md).
+
 ### Custom damage popups for modders
 
 The Daedalus external `zUtilities_RegisterDamageType(var string icon, var int damageType, var int r, var int g, var int b)` returns `void`. Call it from your existing `INIT_GLOBAL`, for example with a poison texture supplied by your mod.

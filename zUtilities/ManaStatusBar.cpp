@@ -2,7 +2,7 @@
 // Union SOURCE file
 
 namespace GOTHIC_ENGINE {
-  ManaStatusBar::ManaStatusBar() : StatusBar( ogame->manaBar )
+  ManaStatusBar::ManaStatusBar( oCViewStatusBar* view ) : StatusBar( view, Feature::ManaBarPos )
   {
     restoreAttribute = NPC_ATR_MANAMAX;
   }

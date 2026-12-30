@@ -5,7 +5,7 @@ namespace GOTHIC_ENGINE {
   class ManaStatusBar : public StatusBar {
 
   public:
-    ManaStatusBar();
+    explicit ManaStatusBar( oCViewStatusBar* view );
     virtual bool Init() override;
   };
 }

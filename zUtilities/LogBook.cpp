@@ -19,7 +19,10 @@ namespace GOTHIC_ENGINE {
     if ( !Options::LogBookColoring || !logBook.CanColorList( this ) )
       return;
 
+    // A book opened while the mod supplies its own colors is still read.
     logBook.MarkRead( this->m_list[m_cur_element].title );
+    if ( Locked( Feature::LogBookColoring ) )
+      return;
 
     // zCMenuItemList::DrawFront function is not called after closing content so color must be updated here
     logBook.UpdateView( this->m_pInnerWindow );
@@ -29,7 +32,7 @@ namespace GOTHIC_ENGINE {
   void zCMenuItemList::DrawFront_Union() {
     THISCALL( Hook_zCMenuItemList_DrawFront )( );
 
-    if ( !Options::LogBookColoring || !logBook.CanColorList( this ) )
+    if ( !Options::LogBookColoring || Locked( Feature::LogBookColoring ) || !logBook.CanColorList( this ) )
       return;
 
     logBook.UpdateView( this->m_pInnerWindow );
@@ -68,7 +71,7 @@ namespace GOTHIC_ENGINE {
   }
 
   void LogBook::AddTopic( oCLogTopic* topic ) {
-    if ( Options::LogBookSortTopics )
+    if ( FeatureLocks::ready && Options::LogBookSortTopics && !Locked( Feature::LogBookSortTopics ) )
       oCLogManager::GetLogManager().m_lstTopics.MoveToFront( topic );
 
     if ( unreadTopics.IsInList( topic->m_strDescription ) || newTopics.IsInList( topic->m_strDescription ) )

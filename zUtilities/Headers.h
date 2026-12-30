@@ -15,6 +15,7 @@
 #include <bitset>
 #pragma region Includes
 #include "Const.h"
+#include "FeatureLocks.h"
 #include "Colors.h"
 #include "Extensions.h"
 #include "Randomizer.h"
@@ -28,6 +29,7 @@
 #include "ItemLabel.h"
 #include "DamageTypes.h"
 #include "DamagePopup.h"
+#include "BarLayout.h"
 #include "StatusBar.h"
 #include "HealthStatusBar.h"
 #include "ManaStatusBar.h"

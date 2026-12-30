@@ -4,9 +4,13 @@
 namespace GOTHIC_ENGINE {
   int KnownLockCombination = 0;
 
+  static bool RememberCombination() {
+    return FeatureLocks::ready && Options::RememberLockCombination && !Locked( Feature::RememberLockCombination );
+  }
+
   HOOK Hook_oCMobLockable_PickLock PATCH( &oCMobLockable::PickLock, &oCMobLockable::PickLock_Union );
   int oCMobLockable::PickLock_Union( oCNpc* npc, char key ) {
-    if ( !Options::RememberLockCombination ) {
+    if ( !RememberCombination() ) {
       int result = THISCALL( Hook_oCMobLockable_PickLock )( npc, key );
       return result;
     }
@@ -26,7 +30,7 @@ namespace GOTHIC_ENGINE {
 
   HOOK Hook_oCMobInter_StopInteraction PATCH( &oCMobInter::StopInteraction, &oCMobInter::StopInteraction_Union );
   void oCMobInter::StopInteraction_Union( oCNpc* npc ) {
-    if ( npc != player || !Options::RememberLockCombination ) {
+    if ( npc != player || !RememberCombination() ) {
       THISCALL( Hook_oCMobInter_StopInteraction )( npc );
       return;
     }

@@ -10,6 +10,7 @@
 #include "IconInfo.cpp"
 #include "DebugHelper.cpp"
 #include "FocusColor.cpp"
+#include "FeatureMenu.cpp"
 #include "QuickSave.cpp"
 #include "Meatbug.cpp"
 #include "Lockable.cpp"

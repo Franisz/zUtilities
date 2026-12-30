@@ -33,10 +33,27 @@ namespace GOTHIC_ENGINE {
       vob->Release();
   }
 
+  static void RefreshFeatureLocks() {
+    const auto previous = FeatureLocks::current;
+    FeatureLocks::Refresh();
+    const auto changes = previous ^ FeatureLocks::current;
+    if ( changes.none() )
+      return;
+
+    const auto changed = [&]( Feature id ) { return changes.test( static_cast<size_t>( id ) ); };
+    if ( changed( Feature::RemoveEmptyBodies ) )
+      ClearFadingBodies();
+    if ( changed( Feature::RememberLockCombination ) )
+      KnownLockCombination = 0;
+    if ( changed( Feature::CenterInvItems ) )
+      ResetItemRender();
+  }
+
   void Game_Entry() {
   }
 
   void Game_Init() {
+    FeatureLocks::Resume();
     Options::ReadOptions();
     noGrass.Update();
     Options::AddTrivias();
@@ -45,6 +62,8 @@ namespace GOTHIC_ENGINE {
   }
 
   void Game_Exit() {
+    FeatureLocks::Suspend();
+    playerStatus.ReleaseBars();
     for ( ; popups.GetNum() > 0; )
       delete popups[0];
     DamageTypes::styles.clear();
@@ -56,6 +75,7 @@ namespace GOTHIC_ENGINE {
   }
 
   void Game_Loop() {
+    RefreshFeatureLocks();
     for ( int i = (int)popups.GetNum() - 1; i >= 0; i-- )
       popups[i]->Update();
 
@@ -67,6 +87,7 @@ namespace GOTHIC_ENGINE {
   }
 
   void Game_MenuLoop() {
+    RefreshFeatureLocks();
     quickSave->MenuLoop();
   }
 
@@ -87,6 +108,10 @@ namespace GOTHIC_ENGINE {
   }
 
   void LoadBegin() {
+    FeatureLocks::Suspend();
+    playerStatus.ReleaseBars();
+    ResetItemRender();
+    KnownLockCombination = 0;
     quickSave->isLoading = true;
 #if ENGINE >= Engine_G2
     playerStatus.pickpocketInfos.EmptyList();
@@ -106,6 +131,7 @@ namespace GOTHIC_ENGINE {
   }
 
   void LoadEnd() {
+    FeatureLocks::Resume();
     Unarchive();
 #if ENGINE >= Engine_G2
     playerStatus.GetPickpocketInfos();
@@ -145,9 +171,11 @@ namespace GOTHIC_ENGINE {
   }
 
   void Game_Pause() {
+    RefreshFeatureLocks();
   }
 
   void Game_Unpause() {
+    RefreshFeatureLocks();
     Options::ReadOptions();
   }
 
